@@ -1,0 +1,21 @@
+{
+  "name": "mec451-technical-systems",
+  "version": "1.0.0",
+  "description": "Interactive 3D learning website for MEC451 Technical Systems and Installations (Sphinx University)",
+  "main": "server/server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node server/server.js",
+    "dev": "node --watch server/server.js",
+    "test": "node server/tests/calculators.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.21.2",
+    "katex": "^0.16.22",
+    "three": "^0.187.0"
+  }
+}

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#19212C" />
+  <script>try{if(localStorage.getItem("mec451-lang")==="ar"){document.documentElement.lang="ar";document.documentElement.dir="rtl";}}catch(e){}</script>
+  <title>MEC451 · Technical Systems and Installations</title>
+  <meta name="description" content="Interactive 3D learning website for MEC451 Technical Systems and Installations: heat transfer, building science, acoustics, water supply, solar water heating, psychrometry and HVAC cooling loads." />
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/vendor/katex/katex.min.css" />
+  <link rel="stylesheet" href="/css/style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "/vendor/three/build/three.module.js",
+        "three/addons/": "/vendor/three/examples/jsm/",
+        "katex": "/vendor/katex/katex.mjs"
+      }
+    }
+  </script>
+</head>
+<body>
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
+
+  <header class="topbar">
+    <a href="#/" class="brand" aria-label="Home">
+      <img src="/assets/favicon.svg" alt="" width="34" height="34" />
+      <span><b>MEC 451</b><small data-i18n="brand.sub">Technical Systems</small></span>
+    </a>
+    <button class="menu-btn" id="menu-btn" aria-label="Menu">☰</button>
+    <nav class="nav" id="nav">
+      <a href="#/" data-route="home" data-i18n="nav.home">Home</a>
+      <a href="#/modules" data-route="modules" data-i18n="nav.lectures">Lectures</a>
+      <a href="#/calculators" data-route="calculators" data-i18n="nav.calculators">Calculators</a>
+      <a href="#/formulas" data-route="formulas" data-i18n="nav.formulas">Formula sheet</a>
+      <a href="#/quiz" data-route="quiz" data-i18n="nav.quiz">Quizzes</a>
+      <a href="#/progress" data-route="progress" data-i18n="nav.progress">My progress</a>
+    </nav>
+    <form class="search" id="search-form" role="search">
+      <input id="search-input" type="search" placeholder="Search the course…" data-i18n-placeholder="search.placeholder" autocomplete="off" />
+    </form>
+    <button class="lang-btn" id="lang-btn" type="button">عربي</button>
+  </header>
+
+  <main id="app" tabindex="-1">
+    <div class="loading">Loading…</div>
+  </main>
+
+  <footer class="footer">
+    <span data-i18n="footer.1">MEC 451 · Technical Systems and Installations · Sphinx University, Mechatronics Engineering</span>
+    <span data-i18n="footer.2">Course content: Dr. Islam M. Mesallam</span>
+    <div class="footer-name">© 2026 Alia Abdelhameed</div>
+  </footer>
+
+  <div id="toast" class="toast" role="status"></div>
+  <script type="module" src="/js/main.js"></script>
+</body>
+</html>
