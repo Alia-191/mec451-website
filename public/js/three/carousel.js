@@ -241,7 +241,7 @@ export function mountCarousel(container, modules, { onChange, onOpen, interval =
 
   const n = items.length;
   let current = 0, pos = 0, time = 0, raf = 0, disposed = false, paused = false, timer = 0;
-  const SPACING = 5.2;
+  let SPACING = 5.2;
   const wrap = d => ((d % n) + n + n / 2) % n - n / 2; // shortest signed distance on the ring
 
   const go = i => {
@@ -256,8 +256,12 @@ export function mountCarousel(container, modules, { onChange, onOpen, interval =
     const w = container.clientWidth, h = container.clientHeight;
     renderer.setSize(w, h);
     camera.aspect = w / h;
-    // keep the side models visible on narrow screens
-    camera.position.set(0, 6.2, w < 700 ? 13.5 : 9.5);
+    // on phones: move the camera back so the middle model fits, and bring the
+    // neighbours closer so they only peek in from the sides
+    const narrow = camera.aspect < 1.4;
+    SPACING = narrow ? 3.9 : 5.2;
+    const dist = Math.max(9.5, 2.4 / (Math.tan(THREE.MathUtils.degToRad(16)) * camera.aspect));
+    camera.position.set(0, 6.2 * dist / 9.5, dist);
     camera.lookAt(0, 0.4, 0);
     camera.updateProjectionMatrix();
   };

@@ -78,6 +78,8 @@ export function mountScene(container, name, opts = {}) {
     tg.onclick = () => { panel.classList.toggle('collapsed'); tg.textContent = t(panel.classList.contains('collapsed') ? 'scene.controls' : 'scene.hide'); };
     panel.appendChild(tg);
     container.appendChild(panel);
+    // phones: start with the controls folded so the model is visible
+    if (container.clientWidth < 700) { panel.classList.add('collapsed'); tg.textContent = t('scene.controls'); }
     return panel;
   };
   if (opts.title) {
@@ -151,6 +153,10 @@ export function mountScene(container, name, opts = {}) {
   }
 
   // ---- sizing, visibility, loop ----------------------------------
+  // scenes are framed for a wide desktop stage; on a narrow (phone) stage the
+  // camera moves back along the same direction so the whole model stays in view
+  const baseOffset = camera.position.clone().sub(controls.target);
+  let lastFactor = 1;
   const resize = () => {
     const w = container.clientWidth || 1, h = container.clientHeight || 1;
     renderer.setSize(w, h, false);
@@ -158,6 +164,11 @@ export function mountScene(container, name, opts = {}) {
     renderer.domElement.style.height = h + 'px';
     labelRenderer.setSize(w, h);
     camera.aspect = w / h;
+    const factor = Math.min(2.4, Math.max(1, 1.5 / camera.aspect));
+    if (Math.abs(factor - lastFactor) > 0.01) {
+      camera.position.copy(controls.target).add(baseOffset.clone().multiplyScalar(factor));
+      lastFactor = factor;
+    }
     camera.updateProjectionMatrix();
   };
   const ro = new ResizeObserver(resize);
