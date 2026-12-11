@@ -66,20 +66,20 @@
 
 وإنتي بتشغلي `npm start` على جهازك، الموقع بيفتح عندك إنتي بس (`localhost`)، وبيقفل لما تقفلي الجهاز. عشان الطلبة يفتحوه في أي وقت، لازم ترفعيه على استضافة (Hosting) تديكي لينك ثابت زي `https://mec451.up.railway.app`، وبعدها تبعتي اللينك ده بس.
 
-### الطريقة المقترحة: Render (مجاني)
+### الطريقة المقترحة: Vercel (مجاني ومن غير فيزا)
 
-الموقع مش محتاج قاعدة بيانات على السيرفر (تقدم كل طالب بيتحفظ في متصفحه)، فالخطة المجانية في Render كفاية.
+الموقع مش محتاج قاعدة بيانات على السيرفر (تقدم كل طالب بيتحفظ في متصفحه)، فخطة **Hobby** المجانية في Vercel كفاية.
 
-1. اعملي حساب على [github.com](https://github.com) وارفعي فولدر المشروع في Repository جديد (من غير فولدر `node_modules`). أسهل طريقة: **GitHub Desktop**، أو من VS Code: Source Control ← Publish to GitHub.
-2. ادخلي [render.com](https://render.com) وسجلي بحساب GitHub.
-3. **New ← Web Service** واختاري الـ Repository.
-4. الإعدادات: Language: **Node**، Build Command: `npm install`، Start Command: `npm start`، Instance Type: **Free**.
-5. اضغطي **Deploy**. بعد دقيقتين هيطلعلك لينك زي `https://mec451.onrender.com`. ده اللينك اللي تبعتيه للطلبة.
-6. أي تعديل ترفعيه على GitHub بعد كده، Render بينزله على الموقع أوتوماتيك.
+1. ارفعي المشروع على GitHub (من غير فولدر `node_modules`).
+2. ادخلي [vercel.com/signup](https://vercel.com/signup) واختاري **Hobby** وسجلي بـ **Continue with GitHub**.
+3. **Add New… ← Project** ← اختاري الـ Repository ← **Import**.
+4. سيبي الإعدادات زي ما هي (Vercel بيعرف إنه Express من ملف `index.js`) واضغطي **Deploy**.
+5. بعد دقيقة هيطلعلك لينك زي `https://mec451-website.vercel.app`. ده اللينك اللي تبعتيه للطلبة.
+6. أي تعديل ترفعيه على GitHub بعد كده (`git push`)، Vercel بينزله على الموقع أوتوماتيك.
 
-> ملاحظة: في الخطة المجانية الموقع «بينام» لو محدش فتحه 15 دقيقة، وأول فتحة بعدها بتاخد حوالي دقيقة لحد ما يصحى، وبعدها بيشتغل عادي. تقدم الطلبة مش بيتأثر لأنه محفوظ عندهم. الحدود دي ممكن تتغير، فراجعيها في صفحة Render.
+> ملفات Three.js وKaTeX موجودة جوه `public/vendor` عشان Vercel يقدمها كملفات ثابتة. لو حدّثتي المكتبتين شغلي `npm run vendor`.
 
-بديل: [Railway](https://railway.com) (رصيد مجاني 5$ في الشهر): New Project ← Deploy from GitHub repo ← Settings ← Networking ← Generate Domain.
+بدائل: [Render](https://render.com) أو [Railway](https://railway.com) (ممكن يطلبوا كارت).
 
 > السيرفر بيقرا البورت من متغير `PORT` اللي الاستضافة بتديهوله، فمش محتاجة تعدلي أي كود.
 
@@ -104,9 +104,12 @@
 
 ```
 mec451-website/
-├── package.json              # scripts: start, dev, test
+├── package.json              # scripts: start, dev, test, vendor
+├── index.js                  # entry point for Vercel (exports the Express app)
+├── scripts/vendor.mjs        # copies Three.js + KaTeX into public/vendor
 ├── server/
-│   ├── server.js             # Express app: API + static files + SPA fallback
+│   ├── app.js                # Express app: API + static files
+│   ├── server.js             # local server (npm start)
 │   ├── routes/api.js         # REST endpoints
 │   ├── data/
 │   │   ├── modules.js        # ALL course content (10 lectures) – edit here
@@ -122,6 +125,7 @@ mec451-website/
 │   └── tests/calculators.test.js
 └── public/                   # frontend (no build step)
     ├── index.html            # import map for three & katex
+    ├── vendor/               # Three.js and KaTeX browser files
     ├── css/style.css         # theme (cream / buttercream / powder blue / walnut), RTL support
     └── js/
         ├── main.js           # hash router + language switch + animated background
