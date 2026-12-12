@@ -34,23 +34,25 @@ export async function renderModule(app, id) {
       <div class="crumbs"><a href="#/">${t('nav.home')}</a> / <a href="#/modules">${t('nav.lectures')}</a> / ${t('lecture')} ${m.number}</div>
       <h1><span class="n">${m.icon} ${String(m.number).padStart(2, '0')}</span> ${esc(m.title)}</h1>
       <div class="other-lang big" dir="${isAr() ? 'ltr' : 'rtl'}">${esc(other)}</div>
-      <p class="lead-box">${esc(m.summary)}</p>
+      ${m.summary ? `<p class="lead-box">${esc(m.summary)}</p>` : ''}
     </div>
 
-    <div class="scene-tabs" id="scene-tabs">
+    ${m.files?.length ? `<div class="lecture-files">${m.files.map(f => `<a class="btn ghost" href="${esc(f.url)}" target="_blank" rel="noopener" download>📄 ${t('mod.download')} · ${esc(f.name)}</a>`).join('')}</div>` : ''}
+
+    ${m.scenes.length ? `<div class="scene-tabs" id="scene-tabs">
       ${m.scenes.map((s, i) => `<button type="button" data-scene="${s}" class="${i ? '' : 'active'}">${esc(sceneTitles[s] || s)}</button>`).join('')}
     </div>
-    <div class="scene-wrap" id="scene" dir="ltr"></div>
+    <div class="scene-wrap" id="scene" dir="ltr"></div>` : ''}
 
     <div class="layout" style="margin-top:28px">
       <aside class="toc">
         ${m.formulaSummary ? `<a href="#/module/${id}?s=summary" class="toc-summary">📐 ${t('mod.summary')}</a>` : ''}
         <h4>${t('mod.topics')}</h4>
         ${m.sections.map((s, i) => `<a href="#/module/${id}?s=sec-${i}" class="${done.has(i) ? 'done' : ''}" data-toc="${i}">${esc(s.title)}</a>`).join('')}
-        <h4>${t('mod.practice')}</h4>
+        ${m.examples.length || m.questions.length || m.quizPool?.total ? `<h4>${t('mod.practice')}</h4>` : ''}
         ${m.examples.length ? `<a href="#/module/${id}?s=examples">${t('mod.examples')} (${m.examples.length})</a>` : ''}
         ${m.questions.length ? `<a href="#/module/${id}?s=questions">${t('mod.questions')}</a>` : ''}
-        <a href="#/quiz/${id}">${t('mod.takeQuiz')}</a>
+        ${m.quizPool?.total ? `<a href="#/quiz/${id}">${t('mod.takeQuiz')}</a>` : ''}
       </aside>
       <div>
         ${m.formulaSummary ? `
@@ -92,7 +94,7 @@ export async function renderModule(app, id) {
           <section class="content-section questions" id="questions">
             <div class="card"><h3>${t('mod.questions')}</h3><ol>${m.questions.map(q => `<li>${esc(q)}</li>`).join('')}</ol>
             <a class="btn" href="#/quiz/${id}" style="margin-top:10px">${t('mod.takeQuizN', { n: m.number })}</a></div>
-          </section>` : `<a class="btn" href="#/quiz/${id}">${t('mod.takeQuizN', { n: m.number })}</a>`}
+          </section>` : m.quizPool?.total ? `<a class="btn" href="#/quiz/${id}">${t('mod.takeQuizN', { n: m.number })}</a>` : ''}
 
         <div class="pager">
           ${m.prev ? `<a class="btn ghost" href="#/module/${m.prev}">${t('mod.prev')}</a>` : '<span></span>'}
@@ -103,6 +105,7 @@ export async function renderModule(app, id) {
   </div>`;
 
   const stage = document.getElementById('scene');
+  if (!stage) return wireChecks();
   const show = name => {
     disposeAllScenes();
     stage.innerHTML = '';
@@ -115,6 +118,8 @@ export async function renderModule(app, id) {
     show(b.dataset.scene);
   });
 
+  wireChecks();
+  function wireChecks() {
   app.querySelectorAll('input[data-sec]').forEach(cb => cb.addEventListener('change', async () => {
     const i = Number(cb.dataset.sec);
     try {
@@ -123,4 +128,5 @@ export async function renderModule(app, id) {
       toast(t(cb.checked ? 'mod.saved' : 'mod.unsaved'));
     } catch (err) { cb.checked = !cb.checked; toast(t('mod.saveFail') + err.message); }
   }));
+  }
 }

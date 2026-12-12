@@ -85,6 +85,34 @@
 
 ---
 
+## 🔐 لوحة الدكتور (تعديل المحاضرات وإضافة محاضرات)
+
+اللينك: `https://mec451-website.vercel.app/#/admin` (وفيه لينك صغير "دخول الدكتور" في آخر كل صفحة).
+
+اللوحة دي للدكتور بس، بكلمة سر. منها يقدر:
+* يعدّل أي محاضرة (العنوان، الوصف، الموضوعات، النقاط بالعربي والإنجليزي، القوانين بـ LaTeX).
+* يرفع ملف المحاضرة (PDF أو PowerPoint .pptx)، فالموقع يقرأ الملف ويملي الموضوعات لوحده (كل سلايد = موضوع). بعدها الدكتور يراجع ويضغط "حفظ ونشر". الطلبة كمان يقدروا ينزلوا الملف من صفحة المحاضرة.
+* يضيف محاضرة جديدة، أو يخفي محاضرة، أو يرجّع محاضرة معدّلة لأصلها.
+
+التعديلات بتظهر للطلبة فوراً من غير ما تعملي push.
+
+### الإعداد على Vercel (مرة واحدة بس)
+
+1. افتحي vercel.com، وادخلي على مشروع **mec451-website**.
+2. من فوق اختاري **Storage**، وبعدين **Create Database**، واختاري **Blob**، واضغطي **Continue**.
+3. اكتبي أي اسم (مثلاً `mec451-files`). لو سألك عن الـ access اختاري **Public**. اضغطي **Create**.
+4. لو طلب يوصله بمشروع، اختاري mec451-website وسيبي كل الـ Environments متعلمة، واضغطي **Connect**.
+5. روحي **Settings** ← **Environment Variables**. ضيفي متغير اسمه `ADMIN_PASSWORD`، وقيمته كلمة السر اللي تختاريها للدكتور، واضغطي **Save**.
+6. اتأكدي إن في نفس الصفحة فيه متغير اسمه `BLOB_READ_WRITE_TOKEN` (Vercel بيضيفه لوحده في خطوة 4).
+7. روحي **Deployments**، وعند أحدث واحد اضغطي **⋯** ثم **Redeploy**.
+8. افتحي `https://mec451-website.vercel.app/#/admin` واكتبي كلمة السر.
+
+ملاحظات:
+* عشان تغيري كلمة السر: غيري `ADMIN_PASSWORD` واعملي Redeploy. ده بيخرّج أي حد كان داخل.
+* على الكمبيوتر (`npm start`) كلمة السر `admin123`، والتعديلات بتتحفظ في فولدر `.local-data`.
+* النسخة المجانية من Blob فيها مساحة كفاية لملفات المحاضرات (حوالي 1 جيجا). آخر 10 حفظات بتتخزن كنسخ احتياطية.
+* المحاضرات الجديدة مالهاش مشهد 3D ولا أسئلة اختبار، لكن بيظهر لها مجسم في الصفحة الرئيسية.
+
 ## 💾 حفظ تقدم الطلبة
 
 * تقدم كل طالب (الموضوعات اللي علّم عليها، ونتايج الاختبارات وآخر 20 محاولة) بيتحفظ في **متصفحه هو** (localStorage)، فمش محتاج تسجيل دخول ولا قاعدة بيانات، وبيفضل موجود حتى لو السيرفر نام أو اتعمله تحديث.
@@ -106,11 +134,12 @@
 mec451-website/
 ├── package.json              # scripts: start, dev, test, vendor
 ├── index.js                  # entry point for Vercel (exports the Express app)
-├── scripts/vendor.mjs        # copies Three.js + KaTeX into public/vendor
+├── scripts/vendor.mjs        # copies Three.js, KaTeX, pdf.js into public/vendor
 ├── server/
 │   ├── app.js                # Express app: API + static files
 │   ├── server.js             # local server (npm start)
 │   ├── routes/api.js         # REST endpoints
+│   ├── routes/admin.js       # doctor panel API (login, edit/add lectures, uploads)
 │   ├── data/
 │   │   ├── modules.js        # ALL course content (10 lectures) – edit here
 │   │   ├── ar.js             # Arabic translation of the content
@@ -121,7 +150,10 @@ mec451-website/
 │   ├── lib/
 │   │   ├── calculators.js    # 27 engineering calculators
 │   │   ├── psychro.js        # psychrometric relations (ASHRAE)
-│   │   └── quizPool.js       # question pool, random draw, option shuffle, grading
+│   │   ├── quizPool.js       # question pool, random draw, option shuffle, grading
+│   │   ├── content.js        # built-in lectures + the doctor's saved edits
+│   │   ├── store.js          # saves edits in Vercel Blob (or .local-data on a computer)
+│   │   └── auth.js           # doctor password (ADMIN_PASSWORD) and login tokens
 │   └── tests/calculators.test.js
 └── public/                   # frontend (no build step)
     ├── index.html            # import map for three & katex
@@ -134,7 +166,8 @@ mec451-website/
         ├── progress-store.js # student progress saved in the browser (localStorage)
         ├── util.js           # KaTeX, helpers
         ├── lib/psychro.js    # same psychrometrics for live 3D scenes
-        ├── pages/*.js        # home, modules, module, calculators, formulas, quiz, progress, search
+        ├── pages/*.js        # home, modules, module, calculators, formulas, quiz, progress, search, admin
+        ├── admin/extract.js  # reads PDF / PowerPoint in the browser and turns slides into topics
         └── three/
             ├── kit.js        # mounts a scene: renderer, OrbitControls, labels, control panel
             ├── carousel.js   # animated home page: one floating 3D engineering model per lecture
@@ -157,6 +190,11 @@ mec451-website/
 | GET | `/api/quiz` | Question pool per lecture (counts by level and source) |
 | GET | `/api/quiz/:moduleId?count=10&level=all` | New random attempt (`moduleId` can be `all`); returns `attemptId` and questions without answers |
 | POST | `/api/quiz/:moduleId` | Grade `{ attemptId, answers: { "0": 1, ... } }` |
+| POST | `/api/admin/login` | Doctor login `{ password }` → token (the routes below need `Authorization: Bearer <token>`) |
+| GET/POST | `/api/admin/modules` | List lectures / add a lecture |
+| GET/PUT/DELETE | `/api/admin/modules/:id` | Read / save / delete (added) or restore (built-in) a lecture |
+| POST | `/api/admin/modules/:id/hidden` | Hide or show a lecture `{ hidden: true }` |
+| POST | `/api/admin/upload` | Upload permission for a lecture file (Vercel Blob) |
 
 Example:
 
@@ -167,6 +205,7 @@ curl -X POST http://localhost:3000/api/calculators/wallNetwork \
 
 ## ✏️ Editing the content
 
+* Easiest: the doctor panel at `#/admin` (no code, see above)
 * Lecture text, formulas (LaTeX) and examples: `server/data/modules.js`
 * Arabic text: `server/data/ar.js` (same order as `modules.js`)
 * Formula summaries: `server/data/summaries.js`

@@ -1,21 +1,24 @@
 import { Router } from 'express';
-import { course, modules, findModule } from '../data/modules.js';
+import { course } from '../data/modules.js';
+import { getModules } from '../lib/content.js';
 import { arModules, arCalculators } from '../data/ar.js';
 import { summaries, summaryFor } from '../data/summaries.js';
 import { listCalculators, runCalculator } from '../lib/calculators.js';
 import { drawQuiz, gradeAttempt, readAttempt, overview as quizOverview, poolStats } from '../lib/quizPool.js';
 
 const api = Router();
+const wrap = fn => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 
 // ?lang=ar returns Arabic text (formulas and solution steps are shared)
 const langOf = req => (req.query.lang === 'ar' ? 'ar' : 'en');
 
 function localizeModule(m, lang) {
-  if (lang !== 'ar') return m;
-  const t = arModules[m.id];
+  if (lang !== 'ar') return { ...m, _ar: undefined };
+  const t = m._ar || arModules[m.id];
   if (!t) return m;
   return {
     ...m,
+    _ar: undefined,
     title: m.titleAr || m.title,
     titleEn: m.title,
     summary: t.summary || m.summary,
@@ -32,8 +35,9 @@ function localizeModule(m, lang) {
 }
 
 // ---- course content -------------------------------------------
-api.get('/course', (req, res) => {
+api.get('/course', wrap(async (req, res) => {
   const lang = langOf(req);
+  const modules = await getModules();
   res.json({
     ...course,
     modules: modules.map(raw => {
@@ -45,10 +49,11 @@ api.get('/course', (req, res) => {
       };
     })
   });
-});
+}));
 
-api.get('/modules/:id', (req, res) => {
-  const raw = findModule(req.params.id);
+api.get('/modules/:id', wrap(async (req, res) => {
+  const modules = await getModules();
+  const raw = modules.find(m => m.id === req.params.id);
   if (!raw) return res.status(404).json({ error: 'Module not found' });
   const idx = modules.indexOf(raw);
   res.json({
@@ -57,16 +62,17 @@ api.get('/modules/:id', (req, res) => {
     quizPool: poolStats(raw.id),
     prev: modules[idx - 1]?.id || null, next: modules[idx + 1]?.id || null
   });
-});
+}));
 
 // Formula sheet: the curated summary of each lecture
-api.get('/formulas', (req, res) => {
+api.get('/formulas', wrap(async (req, res) => {
   const lang = langOf(req);
+  const modules = await getModules();
   res.json(modules.filter(m => summaries[m.id]).map(m => ({
     id: m.id, number: m.number, title: lang === 'ar' ? m.titleAr : m.title, color: m.color, icon: m.icon,
     ...summaryFor(m.id, lang)
   })));
-});
+}));
 
 api.get('/summaries/:id', (req, res) => {
   const s = summaryFor(req.params.id, langOf(req));
@@ -74,8 +80,9 @@ api.get('/summaries/:id', (req, res) => {
   res.json(s);
 });
 
-api.get('/search', (req, res) => {
+api.get('/search', wrap(async (req, res) => {
   const lang = langOf(req);
+  const modules = await getModules();
   const q = String(req.query.q || '').trim().toLowerCase();
   if (q.length < 2) return res.json([]);
   const hits = [];
@@ -106,7 +113,7 @@ api.get('/search', (req, res) => {
     }
   }
   res.json(hits.slice(0, 40));
-});
+}));
 
 // ---- calculators ----------------------------------------------
 api.get('/calculators', (req, res) => {

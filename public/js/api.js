@@ -23,6 +23,8 @@ const cached = url => {
   return cache.get(key);
 };
 
+export const clearApiCache = () => cache.clear();
+
 const enc = encodeURIComponent;
 export const api = {
   course: () => cached('/api/course'),

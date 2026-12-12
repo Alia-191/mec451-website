@@ -90,6 +90,8 @@ const dict = {
   'mod.showSolution': { en: 'Show solution', ar: 'عرض الحل' },
   'mod.openCalc': { en: 'Open calculator ⚙', ar: 'افتح الحاسبة ⚙' },
   'mod.questions': { en: 'Study questions', ar: 'أسئلة للمذاكرة' },
+  'mod.download': { en: 'Lecture file', ar: 'ملف المحاضرة' },
+  'footer.admin': { en: 'Doctor login', ar: 'دخول الدكتور' },
   'mod.takeQuiz': { en: 'Take the quiz →', ar: 'ادخل الاختبار ←' },
   'mod.takeQuizN': { en: 'Take the lecture {n} quiz →', ar: 'اختبار المحاضرة {n} ←' },
   'mod.markDone': { en: 'mark as done', ar: 'تمت المذاكرة' },

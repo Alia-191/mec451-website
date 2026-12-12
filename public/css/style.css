@@ -471,3 +471,63 @@ html[dir='rtl'] .car-arrow.next { right: auto; left: 3vw; transform: scaleX(-1);
   .slide-actions .btn { padding: 8px 12px; font-size: 0.85rem; }
 }
 @media (prefers-reduced-motion: reduce) { .showcase .wordmark, .slide-info.swap { animation: none; } }
+
+
+/* ---- lecture files (student side) ---- */
+.lecture-files { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 18px; }
+.footer-admin { display: block; text-align: center; margin-top: 6px; font-size: 0.75rem; color: var(--muted); opacity: 0.7; }
+.footer-admin:hover { opacity: 1; color: #C9A97E; }
+
+/* ---- doctor panel ---- */
+.admin-login { max-width: 420px; margin: 40px auto; text-align: center; }
+.admin-login h1 { font-size: 1.6rem; margin: 6px 0; }
+.admin-lock { font-size: 2.4rem; }
+.admin-login form { display: grid; gap: 14px; margin-top: 18px; text-align: start; }
+.admin-login label, .admin-grid label { display: grid; gap: 6px; font-size: 0.85rem; font-weight: 600; color: #D6CCA8; }
+.admin-editor input:not([type=checkbox]):not([type=file]), .admin-editor textarea, .admin-login input {
+  width: 100%; min-width: 0; box-sizing: border-box; padding: 10px 12px; border-radius: 10px;
+  border: 1px solid rgba(214, 204, 168, 0.18); background: rgba(12, 12, 12, 0.35); color: #EDE6CF; font: inherit; font-weight: 400;
+}
+.admin-editor textarea { resize: vertical; line-height: 1.55; }
+.admin-editor input[type=color] { height: 44px; padding: 4px; cursor: pointer; }
+.admin-editor input:focus, .admin-editor textarea:focus, .admin-login input:focus { outline: 2px solid #AD8F6B; outline-offset: 1px; }
+.admin-err { color: #E08C80; min-height: 1.2em; font-size: 0.88rem; }
+.admin-warn, .admin-info { padding: 12px 16px; border-radius: 12px; margin: 12px 0; font-size: 0.9rem; line-height: 1.6; }
+.admin-warn { background: rgba(84, 23, 23, 0.55); border: 1px solid #8a3a3a; color: #F1D9D2; }
+.admin-info { background: rgba(37, 48, 34, 0.6); border: 1px solid #4b6145; color: #DCE6D4; }
+.admin-top { align-items: center; flex-wrap: wrap; gap: 12px; }
+.admin-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.admin-list { display: grid; gap: 10px; margin-top: 16px; }
+.admin-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; border-inline-start: 4px solid var(--accent); padding: 14px 18px; }
+.admin-row.is-hidden { opacity: 0.55; }
+.admin-row-main { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1 1 260px; }
+.admin-num { font-family: Fraunces, serif; font-size: 1.3rem; color: #AD8F6B; width: 2ch; }
+.admin-icon { font-size: 1.4rem; }
+.admin-tags { display: flex; gap: 6px; margin-top: 4px; flex-wrap: wrap; }
+.tag { font-size: 0.7rem; padding: 2px 8px; border-radius: 99px; background: rgba(173, 143, 107, 0.2); color: #D6CCA8; }
+.tag.new { background: rgba(134, 166, 160, 0.25); }
+.tag.off { background: rgba(84, 23, 23, 0.6); }
+.admin-row-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+.btn.danger { background: transparent; border: 1px solid #8a3a3a; color: #E9A99E; }
+.btn.danger:hover { background: #541717; }
+.btn[disabled] { opacity: 0.35; pointer-events: none; }
+.admin-editor .card { margin-bottom: 16px; }
+.admin-editor h1 { margin: 6px 0 14px; }
+.admin-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.admin-grid .wide { grid-column: 1 / -1; }
+.admin-sec-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+.admin-sec-head span { display: flex; gap: 6px; }
+.f-preview:empty { display: none; }
+.f-preview { margin-top: 12px; }
+.admin-upload .file-btn { cursor: pointer; display: inline-flex; margin: 6px 0 10px; }
+.admin-upload .check { white-space: normal; display: flex; margin-bottom: 8px; }
+#upload-status { min-height: 1.3em; font-size: 0.88rem; }
+.admin-file { display: flex; align-items: center; gap: 10px; margin-top: 8px; flex-wrap: wrap; word-break: break-all; }
+.admin-file a { color: #C9A97E; }
+.admin-save { position: sticky; bottom: 0; z-index: 5; display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  padding: 14px 0; margin-top: 18px; background: linear-gradient(transparent, #19212C 35%); }
+@media (max-width: 700px) {
+  .admin-grid { grid-template-columns: minmax(0, 1fr); }
+  .admin-row { padding: 12px 14px; }
+  .admin-login { margin: 16px auto; }
+}

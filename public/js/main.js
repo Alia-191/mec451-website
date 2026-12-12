@@ -9,6 +9,7 @@ import { renderFormulas } from './pages/formulas.js';
 import { renderQuiz } from './pages/quiz.js';
 import { renderProgress } from './pages/progress.js';
 import { renderSearch } from './pages/search.js';
+import { renderAdmin } from './pages/admin.js';
 import { esc } from './util.js';
 import { t, lang, setLang, applyDocumentLang } from './i18n.js';
 
@@ -24,7 +25,8 @@ const routes = [
   [/^\/formulas\/?$/, 'formulas', () => renderFormulas(app)],
   [/^\/quiz(?:\/([\w-]+))?$/, 'quiz', (m, q) => renderQuiz(app, m[1], q)],
   [/^\/progress\/?$/, 'progress', () => renderProgress(app)],
-  [/^\/search$/, '', (m, q) => renderSearch(app, q.get('q') || '')]
+  [/^\/search$/, '', (m, q) => renderSearch(app, q.get('q') || '')],
+  [/^\/admin(?:\/([\w-]+))?$/, '', (m, q) => renderAdmin(app, m[1], q)]
 ];
 
 async function router() {
